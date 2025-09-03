@@ -8,9 +8,9 @@ document.addEventListener('DOMContentLoaded', function() {
         displayUserInfo(user);
         // Hiển thị thông tin admin ở menu trái
         const avatarChar = user.avatarPath ? '' : user.userFullName.charAt(0).toUpperCase();
-        document.getElementById('adminAvatar').textContent = avatarChar;
-        document.getElementById('adminName').textContent = user.userFullName;
-        document.getElementById('adminEmail').textContent = user.email;
+        document.getElementById('userAvatar').textContent = avatarChar;
+        document.getElementById('userName').textContent = user.userFullName;
+        document.getElementById('userEmail').textContent = user.email;
         // Hiển thị giao diện chọn trường đại học mặc định
         showUniversityList();
     }
@@ -47,7 +47,7 @@ function showUniversityList() {
         console.error('Không tìm thấy mainContent');
         return;
     }
-    main.innerHTML = `<h2>Trang chủ</h2><div class="card-list" id="universityList"></div>`;
+    main.innerHTML = `<h2 class="page-title">Trang chủ</h2><div class="card-list" id="universityList"></div>`;
     fetch('http://localhost:8080/api/universities')
         .then(res => {
             if (!res.ok) throw new Error('Lỗi tải danh sách trường đại học');
@@ -64,9 +64,9 @@ function showUniversityList() {
                 return;
             }
             list.innerHTML = data.map(u => `
-                <div class='card' onclick='showTopicList(${u.universityID}, "${(u.universityName || '').replace(/"/g, '&quot;')}")'>
-                    <h3>${u.universityName}</h3>
-                    <p>${u.address || ''}</p>
+                <div class='card' onclick='showTopicList(${u.uniID}, "${(u.uniName || '').replace(/"/g, '&quot;')}")'>
+                    <h3>${u.uniName}</h3>
+                    <h4>${u.uniShortName || ''}</h4>
                 </div>
             `).join('');
         })
@@ -79,47 +79,151 @@ function showUniversityList() {
 
 function showTopicList(universityId, universityName) {
     const main = document.getElementById('mainContent');
-    main.innerHTML = `<button class='btn-back' onclick='showUniversityList()'>&larr; Quay lại</button><h2>${universityName}</h2><div class="card-list" id="topicList"></div>`;
+    main.innerHTML = `<button class='btn-back' onclick='showUniversityList()'>&larr; Quay lại</button><h2 class="page-title">${universityName}</h2>
+        <button class='btn-create-topic' onclick='showCreateTopicForm(${universityId}, "${(universityName || '').replace(/"/g, '&quot;')}")'>Tạo chủ đề mới</button>
+        <div class="card-list" id="topicList"></div>`;
     fetch(`http://localhost:8080/api/topics/university/${universityId}`)
         .then(res => res.json())
         .then(data => {
             const list = document.getElementById('topicList');
+            if (!Array.isArray(data) || data.length === 0) {
+                list.innerHTML = "<p>Không có chủ đề nào.</p>";
+                return;
+            }
             list.innerHTML = data.map(t => `
-                <div class='card' onclick='showTopicDetail(${JSON.stringify(t)})'>
-                    <h3>${t.title}</h3>
-                    <p>${t.description}</p>
+                <div class='card'>
+                    <h3>${t.title || 'Không có tiêu đề'}</h3>
+                    <p>${t.description || ''}</p>
+                    <button onclick='confirmJoinTopic(${JSON.stringify(t)})'>Tham gia</button>
                 </div>
             `).join('');
         });
+}
+
+// Xác nhận tham gia chủ đề
+function confirmJoinTopic(topic) {
+    if (typeof topic === 'string') topic = JSON.parse(topic);
+    
+    // Hiển thị modal đẹp
+    const modal = document.getElementById('confirmModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalConfirm = document.getElementById('modalConfirm');
+    const modalCancel = document.getElementById('modalCancel');
+    
+    modalTitle.textContent = 'Xác nhận tham gia chủ đề';
+    modalMessage.textContent = `Bạn có muốn tham gia chủ đề "${topic.title || 'Không có tiêu đề'}" không?`;
+    
+    // Xóa event listeners cũ
+    modalConfirm.onclick = null;
+    modalCancel.onclick = null;
+    
+    // Xử lý sự kiện nút Tham gia
+    modalConfirm.onclick = function() {
+        hideModal();
+        joinTopic(topic);
+    };
+    
+    // Xử lý sự kiện nút Hủy
+    modalCancel.onclick = function() {
+        hideModal();
+    };
+    
+    // Hiển thị modal
+    showModal();
+}
+
+// Hiển thị modal
+function showModal() {
+    const modal = document.getElementById('confirmModal');
+    modal.classList.add('show');
+    
+    // Đóng modal khi click bên ngoài
+    modal.onclick = function(e) {
+        if (e.target === modal) {
+            hideModal();
+        }
+    };
+    
+    // Đóng modal khi nhấn ESC
+    const escHandler = function(e) {
+        if (e.key === 'Escape') {
+            hideModal();
+            document.removeEventListener('keydown', escHandler);
+        }
+    };
+    document.addEventListener('keydown', escHandler);
+}
+
+// Ẩn modal
+function hideModal() {
+    const modal = document.getElementById('confirmModal');
+    modal.classList.remove('show');
+    
+    // Xóa event listeners
+    modal.onclick = null;
+    
+    // Xóa event listeners của buttons
+    const modalConfirm = document.getElementById('modalConfirm');
+    const modalCancel = document.getElementById('modalCancel');
+    if (modalConfirm) modalConfirm.onclick = null;
+    if (modalCancel) modalCancel.onclick = null;
+}
+
+// Tham gia chủ đề và vào khung chat
+function joinTopic(topic) {
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user) return alert('Không tìm thấy thông tin người dùng!');
+    fetch('http://localhost:8080/api/topic-members', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            id: {
+                topic: topic.id || topic.topicID, 
+                user: user.userID
+            }
+        })
+    })
+    .then(res => {
+        if (res.ok) {
+            alert('Tham gia thành công!');
+            showChatBox(topic);
+        } else {
+            alert('Tham gia thất bại!');
+        }
+    });
 }
 
 function showTopicDetail(topic) {
     if (typeof topic === 'string') topic = JSON.parse(topic);
     const main = document.getElementById('mainContent');
     main.innerHTML = `
-        <button class='btn-back' onclick='showTopicList(${topic.universityId}, "${topic.universityName}")'>&larr; Quay lại</button>
+        <button class='btn-back' onclick='showTopicList(${topic.universityId || topic.universityID}, "${topic.universityName || ''}")'>&larr; Quay lại</button>
         <div class='topic-detail'>
-            <h2>${topic.title}</h2>
-            <p>${topic.description}</p>
+            <h2>${topic.title || 'Không có tiêu đề'}</h2>
+            <p>${topic.description || ''}</p>
             <div class='topic-actions' id='topicActions'></div>
         </div>
     `;
     // Kiểm tra đã tham gia chưa
-    fetch(`http://localhost:8080/api/topics/${topic.id}/joined`)
-        .then(res => res.json())
-        .then(joined => {
-            const actions = document.getElementById('topicActions');
-            let btns = '';
-            if (joined) {
-                btns += `<button onclick='showChatBox(${JSON.stringify(topic)})'>Vào khung chat</button>`;
-                btns += `<button onclick='confirmExitTopic(${topic.id})'>Thoát chủ đề</button>`;
-            } else {
-                btns += `<button onclick='confirmJoinTopic(${topic.id})'>Tham gia chủ đề</button>`;
-            }
-            // Admin luôn có quyền xóa chủ đề
-            btns += `<button class='btn-delete-topic' onclick='confirmDeleteTopic(${topic.id})'>Xóa chủ đề</button>`;
-            actions.innerHTML = btns;
-        });
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (user) {
+        fetch(`http://localhost:8080/api/topic-members/check/${topic.id || topic.topicID}/${user.userID}`)
+            .then(res => res.json())
+            .then(joined => {
+                const actions = document.getElementById('topicActions');
+                let btns = '';
+                if (joined) {
+                    btns += `<button onclick='showChatBox(${JSON.stringify(topic)})'>Vào khung chat</button>`;
+                    btns += `<button onclick='confirmExitTopic(${topic.id || topic.topicID})'>Thoát chủ đề</button>`;
+                } else {
+                    btns += `<button onclick='confirmJoinTopic(${JSON.stringify(topic)})'>Tham gia</button>`;
+                }
+                // Admin luôn có quyền xóa chủ đề
+                btns += `<button class='btn-delete-topic' onclick='confirmDeleteTopic(${topic.id || topic.topicID})'>Xóa chủ đề</button>`;
+                actions.innerHTML = btns;
+            });
+    }
 }
 
 function showChatBox(topic) {
@@ -134,11 +238,11 @@ function showChatBox(topic) {
                 <button type='submit'>Gửi</button>
             </form>
         </div>
-        <button class='btn-exit-topic' onclick='confirmExitTopic(${topic.id})'>Thoát chủ đề</button>
-        <button class='btn-delete-topic' onclick='confirmDeleteTopic(${topic.id})'>Xóa chủ đề</button>
+        <button class='btn-exit-topic' onclick='confirmExitTopic(${topic.id || topic.topicID})'>Thoát chủ đề</button>
+        <button class='btn-delete-topic' onclick='confirmDeleteTopic(${topic.id || topic.topicID})'>Xóa chủ đề</button>
     `;
     // Lấy tin nhắn
-    fetch(`http://localhost:8080/api/messages/topic/${topic.id}`)
+    fetch(`http://localhost:8080/api/messages/topic/${topic.id || topic.topicID}`)
         .then(res => res.json())
         .then(msgs => {
             const msgBox = document.getElementById('chatMessages');
@@ -158,7 +262,7 @@ function showChatBox(topic) {
         fetch(`http://localhost:8080/api/messages`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({topicId: topic.id, content})
+            body: JSON.stringify({topicId: topic.id || topic.topicID, content})
         }).then(() => {
             input.value = '';
             showChatBox(topic);
@@ -209,49 +313,84 @@ function exitTopic(topicId) {
         });
 }
 
-function confirmJoinTopic(topicId) {
-    if (confirm('Bạn có muốn tham gia chủ đề này không?')) {
-        joinTopic(topicId);
-    }
-}
-
-function joinTopic(topicId) {
-    // Lấy userId từ localStorage (giả sử AuthService lưu user)
-    const user = JSON.parse(localStorage.getItem('user'));
-    if (!user) return;
-    fetch('http://localhost:8080/api/topic-members', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({id: {topic: topicId, user: user.userID}})
-    })
-    .then(res => res.json())
-    .then(() => {
-        alert('Tham gia thành công!');
-        fetch(`http://localhost:8080/api/topics/${topicId}`)
-            .then(res => res.json())
-            .then(showTopicDetail);
-    });
-}
-
 function showJoinedTopics() {
     document.getElementById('mainContent').innerHTML = `<h2>Chủ đề đã tham gia</h2><div class='card-list' id='joinedTopicsPageList'></div>`;
     // Lấy userId từ localStorage (giả sử AuthService lưu user)
     const user = JSON.parse(localStorage.getItem('user'));
     if (!user) return;
-    fetch(`http://localhost:8080/api/topics/user/${user.userID}`)
+    
+    // Gọi API để lấy danh sách chủ đề đã tham gia
+    fetch(`http://localhost:8080/api/topic-members/user/${user.userID}`)
         .then(res => res.json())
-        .then(data => {
-            const list = document.getElementById('joinedTopicsPageList');
-            list.innerHTML = data.map(t => `
-                <div class='card'>
-                    <h3>${t.title}</h3>
-                    <p>${t.description}</p>
-                    <button onclick='showChatBox(${JSON.stringify(t)})'>Vào chat</button>
-                    <button onclick='confirmExitTopic(${t.id})'>Thoát</button>
-                    <button class='btn-delete-topic' onclick='confirmDeleteTopic(${t.id})'>Xóa</button>
-                </div>
-            `).join('');
+        .then(topicMembers => {
+            if (!Array.isArray(topicMembers) || topicMembers.length === 0) {
+                document.getElementById('joinedTopicsPageList').innerHTML = "<p>Bạn chưa tham gia chủ đề nào.</p>";
+                return;
+            }
+            
+            // Lấy thông tin chi tiết của từng chủ đề
+            const topicPromises = topicMembers.map(tm => 
+                fetch(`http://localhost:8080/api/topics/${tm.id.topic}`).then(res => res.json())
+            );
+            
+            Promise.all(topicPromises).then(topics => {
+                const list = document.getElementById('joinedTopicsPageList');
+                list.innerHTML = topics.map(t => `
+                    <div class='card'>
+                        <h3>${t.title || 'Không có tiêu đề'}</h3>
+                        <p>${t.description || ''}</p>
+                        <button onclick='showChatBox(${JSON.stringify(t)})'>Vào chat</button>
+                        <button onclick='confirmExitTopic(${t.topicID})'>Thoát</button>
+                        <button class='btn-delete-topic' onclick='confirmDeleteTopic(${t.topicID})'>Xóa</button>
+                    </div>
+                `).join('');
+            });
+        })
+        .catch(err => {
+            console.error('Lỗi tải danh sách chủ đề đã tham gia:', err);
+            document.getElementById('joinedTopicsPageList').innerHTML = "<p>Lỗi tải danh sách chủ đề đã tham gia.</p>";
         });
+}
+
+function showCreateTopicForm(universityId, universityName) {
+    const main = document.getElementById('mainContent');
+    main.innerHTML = `
+        <button class='btn-back' onclick='showUniversityList()'>&larr; Quay lại</button>
+        <h2>Tạo chủ đề mới cho trường: ${universityName}</h2>
+        <form id='createTopicForm'>
+            <label>Tiêu đề chủ đề:</label><br>
+            <input type='text' id='topicTitle' required><br>
+            <label>Mô tả:</label><br>
+            <textarea id='topicDescription' required></textarea><br>
+            <button type='submit'>Tạo chủ đề</button>
+        </form>
+    `;
+    document.getElementById('createTopicForm').onsubmit = function(e) {
+        e.preventDefault();
+        const title = document.getElementById('topicTitle').value.trim();
+        const description = document.getElementById('topicDescription').value.trim();
+        if (!title || !description) return alert('Vui lòng nhập đủ thông tin!');
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) return alert('Không tìm thấy thông tin người dùng!');
+        fetch('http://localhost:8080/api/topics', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                title: title,
+                description: description,
+                university: { uniID: universityId },
+                createBy: { userID: user.userID }
+            })
+        })
+        .then(res => {
+            if (res.ok) {
+                alert('Tạo chủ đề thành công!');
+                showTopicList(universityId, universityName);
+            } else {
+                alert('Tạo chủ đề thất bại!');
+            }
+        });
+    };
 }
 
 function logout() {

@@ -1,6 +1,8 @@
 package com.backend.HueShare.controller;
 
+import com.backend.HueShare.dto.response.UniversityResponseDto;
 import com.backend.HueShare.entity.University;
+import com.backend.HueShare.mapper.UniversityMapper;
 import com.backend.HueShare.service.UniversityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/universities")
@@ -17,17 +20,22 @@ public class UniversityController {
     @Autowired
     private UniversityService universityService;
 
+    @Autowired
+    private UniversityMapper universityMapper; // Đảm bảo UniversityMapper là bean
+
     @GetMapping
-    public ResponseEntity<List<University>> getAllUniversities() {
-        List<University> universities = universityService.getAllUniversities();
+    public ResponseEntity<List<UniversityResponseDto>> getAllUniversities() {
+        List<UniversityResponseDto> universities = universityService.getAllUniversities().stream()
+            .map(UniversityMapper::toDto)
+            .collect(Collectors.toList());
         return ResponseEntity.ok(universities);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<University> getUniversityById(@PathVariable Integer id) {
+    public ResponseEntity<UniversityResponseDto> getUniversityById(@PathVariable Integer id) {
         Optional<University> university = universityService.getUniversityById(id);
-        return university.map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return university.map(u -> ResponseEntity.ok(universityMapper.toDto(u)))
+            .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping

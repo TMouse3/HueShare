@@ -10,6 +10,7 @@ public interface TopicMemberService {
     Optional<TopicMember> getTopicMemberById(TopicMemberId id);
     List<TopicMember> getTopicMembersByTopic(Integer topicID);
     List<TopicMember> getTopicMembersByUser(Integer userID);
+    boolean checkUserJoinedTopic(Integer topicID, Integer userID);
     TopicMember saveTopicMember(TopicMember topicMember);
     void deleteTopicMember(TopicMemberId id);
 }

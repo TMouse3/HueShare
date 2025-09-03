@@ -35,6 +35,7 @@ class AuthService {
         } catch (error) {
             throw new Error('Lỗi kết nối: ' + error.message);
         }
+
     }
 
     static saveUserToStorage(user) {

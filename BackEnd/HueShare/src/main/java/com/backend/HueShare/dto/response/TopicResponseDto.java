@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class TopicResponseDto {
     private Integer topicID;
-    private String tittle;
+    private String title;
     private String description;
     private Integer createBy;
     private Integer university;

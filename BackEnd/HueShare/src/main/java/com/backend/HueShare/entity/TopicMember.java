@@ -24,7 +24,7 @@ public class TopicMember {
     
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("user")
-    @JoinColumn(name = "User", nullable = false)
+    @JoinColumn(name = "[User]", nullable = false)
     private User user;
     
     @Column(name = "JoinedAt")

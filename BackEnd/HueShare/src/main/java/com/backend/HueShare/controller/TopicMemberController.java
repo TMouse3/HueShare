@@ -34,11 +34,22 @@ public class TopicMemberController {
         List<TopicMember> topicMembers = topicMemberService.getTopicMembersByUser(userID);
         return ResponseEntity.ok(topicMembers);
     }
+    
+    @GetMapping("/check/{topicID}/{userID}")
+    public ResponseEntity<Boolean> checkUserJoinedTopic(@PathVariable Integer topicID, @PathVariable Integer userID) {
+        boolean joined = topicMemberService.checkUserJoinedTopic(topicID, userID);
+        return ResponseEntity.ok(joined);
+    }
 
     @PostMapping
     public ResponseEntity<TopicMember> createTopicMember(@RequestBody TopicMember topicMember) {
-        TopicMember savedTopicMember = topicMemberService.saveTopicMember(topicMember);
-        return ResponseEntity.ok(savedTopicMember);
+        try {
+            TopicMember savedTopicMember = topicMemberService.saveTopicMember(topicMember);
+            return ResponseEntity.ok(savedTopicMember);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(null);
+        }
     }
 
     @DeleteMapping("/{topicID}/{userID}")

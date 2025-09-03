@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -26,17 +25,14 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/universities/**").authenticated()
-                .requestMatchers("/api/universities/**").hasAuthority("ADMIN")
-                .anyRequest().authenticated()
+                // .requestMatchers("/api/auth/**").permitAll()
+                // .requestMatchers(HttpMethod.GET, "/api/universities/**").authenticated() // Bắt buộc phải đăng nhập mới xem được danh sách trường
+                // .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
+                // .requestMatchers("/api/universities/**").hasAuthority("ADMIN") // Chỉ admin mới được thêm/sửa/xóa trường
+                .anyRequest().permitAll()
             )
             .csrf(csrf -> csrf.disable())
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // Đổi từ STATELESS sang IF_REQUIRED
-            );
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()));
         
         return http.build();
     }
@@ -45,11 +41,12 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.addAllowedOrigin("*");
-        configuration.addAllowedHeader("*");
         configuration.addAllowedMethod("*");
-        
+        configuration.addAllowedHeader("*");
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
+        
         return source;
     }
 }

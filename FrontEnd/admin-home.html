@@ -8,28 +8,45 @@
 </head>
 <body>
     <div class="main-layout">
-        <nav class="left-menu">
+        <!-- Sidebar -->
+        <div class="sidebar">
             <div class="user-info">
-                <div class="user-avatar" id="adminAvatar">A</div>
-                <div>
-                    <div id="adminName"></div>
-                    <div id="adminEmail" style="font-size:0.95em;opacity:0.8;"></div>
-                </div>
+                <div class="user-avatar" id="userAvatar">T</div>
+                <h3 class="user-name" id="userName">Trần Tuấn</h3>
+                <p class="user-email" id="userEmail">trantuan@gmail.com</p>
+                <button class="logout-btn" onclick="logout()">Đăng xuất</button>
             </div>
-            <ul class="menu-list">
-                <li><button id="menu-universities" class="active">Trang chủ</button></li>
-                <li><button id="menu-joined-topics">Chủ đề đã tham gia</button></li>
-                <li><button onclick="logout()">Đăng xuất</button></li>
-            </ul>
-            <div class="joined-topics" id="joinedTopicsMenu" style="display:none;">
-                <h3>Chủ đề đã tham gia</h3>
-                <ul id="joinedTopicsList"></ul>
+            
+            <div class="menu-section">
+                <h4 class="menu-title">Menu chính</h4>
+                <ul class="menu-list">
+                    <li><button id="menu-universities" class="active">Trang chủ</button></li>
+                    <li><button id="menu-joined-topics">Chủ đề đã tham gia</button></li>
+                </ul>
             </div>
-        </nav>
-        <main class="main-content" id="mainContent">
-            <!-- Nội dung động: chọn trường, danh sách chủ đề, chi tiết chủ đề, chat -->
-        </main>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div id="mainContent">
+                <h2 class="page-title">Trang chủ</h2>
+                <div class="card-list" id="universityList"></div>
+            </div>
+        </div>
     </div>
+
+    <!-- Custom Modal -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal">
+            <h3 id="modalTitle">Xác nhận tham gia chủ đề</h3>
+            <p id="modalMessage">Bạn có muốn tham gia chủ đề này?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" id="modalConfirm">Tham gia</button>
+                <button class="modal-btn modal-btn-secondary" id="modalCancel">Hủy</button>
+            </div>
+        </div>
+    </div>
+
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/admin-home.js"></script>
 </body>

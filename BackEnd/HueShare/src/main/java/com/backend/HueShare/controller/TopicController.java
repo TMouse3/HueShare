@@ -1,6 +1,8 @@
 package com.backend.HueShare.controller;
 
+import com.backend.HueShare.dto.response.TopicResponseDto;
 import com.backend.HueShare.entity.Topic;
+import com.backend.HueShare.mapper.TopicMapper;
 import com.backend.HueShare.service.TopicService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/topics")
@@ -18,27 +21,33 @@ public class TopicController {
     private TopicService topicService;
 
     @GetMapping
-    public ResponseEntity<List<Topic>> getAllTopics() {
-        List<Topic> topics = topicService.getAllTopics();
+    public ResponseEntity<List<TopicResponseDto>> getAllTopics() {
+        List<TopicResponseDto> topics = topicService.getAllTopics().stream()
+            .map(TopicMapper::toDto)
+            .collect(Collectors.toList());
         return ResponseEntity.ok(topics);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Topic> getTopicById(@PathVariable Integer id) {
+    public ResponseEntity<TopicResponseDto> getTopicById(@PathVariable Integer id) {
         Optional<Topic> topic = topicService.getTopicById(id);
-        return topic.map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return topic.map(t -> ResponseEntity.ok(TopicMapper.toDto(t)))
+            .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/university/{uniID}")
-    public ResponseEntity<List<Topic>> getTopicsByUniversity(@PathVariable Integer uniID) {
-        List<Topic> topics = topicService.getTopicsByUniversity(uniID);
+    public ResponseEntity<List<TopicResponseDto>> getTopicsByUniversity(@PathVariable Integer uniID) {
+        List<TopicResponseDto> topics = topicService.getTopicsByUniversity(uniID).stream()
+            .map(TopicMapper::toDto)
+            .collect(Collectors.toList());
         return ResponseEntity.ok(topics);
     }
 
     @GetMapping("/user/{userID}")
-    public ResponseEntity<List<Topic>> getTopicsByUser(@PathVariable Integer userID) {
-        List<Topic> topics = topicService.getTopicsByUser(userID);
+    public ResponseEntity<List<TopicResponseDto>> getTopicsByUser(@PathVariable Integer userID) {
+        List<TopicResponseDto> topics = topicService.getTopicsByUser(userID).stream()
+            .map(TopicMapper::toDto)
+            .collect(Collectors.toList());
         return ResponseEntity.ok(topics);
     }
 

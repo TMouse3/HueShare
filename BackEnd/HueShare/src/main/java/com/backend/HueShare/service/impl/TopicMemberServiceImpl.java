@@ -7,6 +7,7 @@ import com.backend.HueShare.service.TopicMemberService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,10 +36,35 @@ public class TopicMemberServiceImpl implements TopicMemberService {
     public List<TopicMember> getTopicMembersByUser(Integer userID) {
         return topicMemberRepository.findByIdUser(userID);
     }
+    
+    @Override
+    public boolean checkUserJoinedTopic(Integer topicID, Integer userID) {
+        TopicMemberId id = new TopicMemberId(topicID, userID);
+        return topicMemberRepository.findById(id).isPresent();
+    }
 
     @Override
     public TopicMember saveTopicMember(TopicMember topicMember) {
-        return topicMemberRepository.save(topicMember);
+        try {
+            // Kiểm tra xem đã tham gia chưa
+            TopicMemberId existingId = new TopicMemberId();
+            existingId.setTopic(topicMember.getId().getTopic());
+            existingId.setUser(topicMember.getId().getUser());
+            
+            if (topicMemberRepository.findById(existingId).isPresent()) {
+                throw new RuntimeException("Bạn đã tham gia chủ đề này rồi!");
+            }
+            
+            // Tạo entity mới để tránh vòng lặp
+            TopicMember newTopicMember = new TopicMember();
+            newTopicMember.setId(existingId);
+            newTopicMember.setJoinedAt(LocalDateTime.now());
+            
+            return topicMemberRepository.save(newTopicMember);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
     }
 
     @Override
