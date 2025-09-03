@@ -1,0 +1,340 @@
+/* HueShare Main Theme - Xanh & Trắng */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f6fbff;
+    color: #222;
+    margin: 0;
+    padding: 0;
+}
+
+h1, h2, h3 {
+    color: #1976d2;
+}
+
+form {
+    background: #fff;
+    padding: 32px 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 16px rgba(25, 118, 210, 0.08);
+    max-width: 400px;
+    margin: 40px auto 0 auto;
+}
+
+form label {
+    display: block;
+    margin-bottom: 6px;
+    color: #1976d2;
+    font-weight: 500;
+}
+
+form input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #b3d1f7;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    font-size: 1rem;
+    background: #f6fbff;
+    transition: border 0.2s;
+}
+
+form input:focus {
+    border: 1.5px solid #1976d2;
+    outline: none;
+}
+
+button {
+    background: #1976d2;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #1256a3;
+}
+
+a {
+    color: #1976d2;
+    text-decoration: none;
+    font-weight: 500;
+}
+a:hover {
+    text-decoration: underline;
+}
+
+#message {
+    margin-top: 18px;
+    color: #d32f2f;
+    text-align: center;
+}
+
+/* Layout cho trang chính */
+.main-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.left-menu {
+    width: 270px;
+    background: #1976d2;
+    color: #fff;
+    padding: 32px 18px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 100vh;
+}
+.left-menu .user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.left-menu .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fff;
+    color: #1976d2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+.left-menu .menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.left-menu .menu-list li {
+    margin-bottom: 12px;
+}
+.left-menu .menu-list li a, .left-menu .menu-list li button {
+    color: #fff;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0;
+    text-align: left;
+    width: 100%;
+}
+.left-menu .menu-list li a.active, .left-menu .menu-list li button.active {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.left-menu .joined-topics {
+    margin-top: 24px;
+}
+.left-menu .joined-topics h3 {
+    color: #fff;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+.left-menu .joined-topics ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.left-menu .joined-topics li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+.left-menu .joined-topics .topic-action {
+    margin-left: 8px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 1.1rem;
+    border: none;
+    background: none;
+}
+
+.main-content {
+    flex: 1;
+    background: #f6fbff;
+    padding: 36px 32px;
+    min-height: 100vh;
+}
+
+/* Card danh sách trường, chủ đề */
+.card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+.card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(25, 118, 210, 0.07);
+    padding: 24px 18px;
+    transition: box-shadow 0.2s, transform 0.2s;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+.card:hover {
+    box-shadow: 0 4px 24px rgba(25, 118, 210, 0.13);
+    border: 2px solid #1976d2;
+    transform: translateY(-2px) scale(1.01);
+}
+
+/* Topic detail */
+.topic-detail {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(25, 118, 210, 0.07);
+    padding: 32px 24px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+.topic-detail h2 {
+    margin-top: 0;
+}
+.topic-detail .topic-actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 16px;
+}
+
+/* Chat box */
+.chat-box {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(25, 118, 210, 0.07);
+    padding: 18px 16px 70px 16px;
+    max-width: 700px;
+    margin: 0 auto 24px auto;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+}
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 320px;
+    margin-bottom: 12px;
+}
+.chat-message {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+.chat-message.user {
+    justify-content: flex-end;
+}
+.chat-message .msg-content {
+    background: #e3f0ff;
+    color: #1976d2;
+    padding: 8px 14px;
+    border-radius: 16px 16px 4px 16px;
+    max-width: 60%;
+    word-break: break-word;
+}
+.chat-message.user .msg-content {
+    background: #1976d2;
+    color: #fff;
+    border-radius: 16px 16px 16px 4px;
+}
+
+.chat-input {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 12px 16px;
+    background: #f6fbff;
+    border-top: 1px solid #b3d1f7;
+    display: flex;
+    gap: 12px;
+}
+.chat-input input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #b3d1f7;
+    font-size: 1rem;
+}
+.chat-input button {
+    padding: 10px 20px;
+}
+
+/* Nút back, thoát, xóa chủ đề */
+.btn-back {
+    background: none;
+    border: none;
+    color: #1976d2;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-exit-topic {
+    position: fixed;
+    right: 36px;
+    bottom: 36px;
+    background: #fff;
+    color: #1976d2;
+    border: 2px solid #1976d2;
+    border-radius: 50px;
+    padding: 10px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: 0 2px 12px rgba(25, 118, 210, 0.09);
+    transition: background 0.2s, color 0.2s;
+}
+.btn-exit-topic:hover {
+    background: #1976d2;
+    color: #fff;
+}
+.btn-delete-topic {
+    background: #d32f2f;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-left: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-delete-topic:hover {
+    background: #a31515;
+}
+
+@media (max-width: 900px) {
+    .main-layout {
+        flex-direction: column;
+    }
+    .left-menu {
+        width: 100%;
+        min-height: unset;
+        flex-direction: row;
+        gap: 12px;
+        padding: 18px 8px;
+    }
+    .main-content {
+        padding: 18px 6px;
+    }
+    .btn-exit-topic {
+        right: 12px;
+        bottom: 12px;
+        padding: 8px 16px;
+    }
+}

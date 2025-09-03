@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Home - HueShare</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+    <div class="main-layout">
+        <nav class="left-menu">
+            <div class="user-info">
+                <div class="user-avatar" id="adminAvatar">A</div>
+                <div>
+                    <div id="adminName"></div>
+                    <div id="adminEmail" style="font-size:0.95em;opacity:0.8;"></div>
+                </div>
+            </div>
+            <ul class="menu-list">
+                <li><button id="menu-universities" class="active">Trang chủ</button></li>
+                <li><button id="menu-joined-topics">Chủ đề đã tham gia</button></li>
+                <li><button onclick="logout()">Đăng xuất</button></li>
+            </ul>
+            <div class="joined-topics" id="joinedTopicsMenu" style="display:none;">
+                <h3>Chủ đề đã tham gia</h3>
+                <ul id="joinedTopicsList"></ul>
+            </div>
+        </nav>
+        <main class="main-content" id="mainContent">
+            <!-- Nội dung động: chọn trường, danh sách chủ đề, chi tiết chủ đề, chat -->
+        </main>
+    </div>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/admin-home.js"></script>
+</body>
+</html>
